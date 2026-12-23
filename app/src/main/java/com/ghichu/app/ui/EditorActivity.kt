@@ -13,6 +13,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -39,7 +40,10 @@ import kotlinx.coroutines.withContext
 
 /**
  * Màn hình soạn ghi chú. Mỗi khối chữ là một EditText, mỗi ảnh là một khung ảnh,
- * xếp dọc trong [blocksView]. Ghi chú tự lưu khi rời màn hình và ngay sau khi thêm ảnh.
+ * xếp dọc trong [blocksView].
+ *
+ * Ghi chú cũ tự lưu khi rời màn hình. Ghi chú mới thì hỏi lưu hay không khi thoát; trong lúc viết
+ * nó vẫn được lưu nháp để không mất chữ nếu máy tắt ứng dụng, và bản nháp bị xóa khi chọn không lưu.
  */
 class EditorActivity : AppCompatActivity() {
 
@@ -49,6 +53,9 @@ class EditorActivity : AppCompatActivity() {
     /** Bản ghi chú đã lưu gần nhất, dùng để biết người dùng có sửa gì không. */
     private lateinit var note: Note
     private var deleted = false
+
+    /** Đúng khi đang viết ghi chú mới mà người dùng chưa xác nhận lưu. */
+    private var isNew = false
 
     private lateinit var titleView: EditText
     private lateinit var blocksView: LinearLayout
@@ -92,6 +99,7 @@ class EditorActivity : AppCompatActivity() {
 
         val id = savedInstanceState?.getLong(STATE_ID) ?: intent.getLongExtra(EXTRA_ID, 0L)
         note = (if (id != 0L) store.get(id) else null) ?: Note()
+        isNew = savedInstanceState?.getBoolean(STATE_NEW) ?: (note.id == 0L)
         savedInstanceState?.let {
             insertIndex = it.getInt(STATE_INSERT_INDEX, AT_END)
             insertCursor = it.getInt(STATE_INSERT_CURSOR, 0)
@@ -100,8 +108,9 @@ class EditorActivity : AppCompatActivity() {
 
         setUpToolbar()
         setUpContent()
+        onBackPressedDispatcher.addCallback(this) { leave() }
 
-        if (note.id == 0L && savedInstanceState == null) {
+        if (isNew && savedInstanceState == null) {
             // Ghi chú mới: mở sẵn bàn phím để viết ngay.
             window.setSoftInputMode(
                 WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE or
@@ -114,6 +123,7 @@ class EditorActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putLong(STATE_ID, note.id)
+        outState.putBoolean(STATE_NEW, isNew)
         outState.putInt(STATE_INSERT_INDEX, insertIndex)
         outState.putInt(STATE_INSERT_CURSOR, insertCursor)
         outState.putString(STATE_PHOTO, pendingPhoto)
@@ -126,9 +136,10 @@ class EditorActivity : AppCompatActivity() {
 
     private fun setUpToolbar() {
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
-        toolbar.setNavigationOnClickListener { finish() }
+        toolbar.setNavigationOnClickListener { leave() }
         toolbar.setOnMenuItemClickListener { item ->
             when (item.itemId) {
+                R.id.action_save -> saveAndClose()
                 R.id.action_pin -> togglePin()
                 R.id.action_share -> share()
                 R.id.action_delete -> confirmDelete()
@@ -136,6 +147,7 @@ class EditorActivity : AppCompatActivity() {
             }
             true
         }
+        toolbar.menu.findItem(R.id.action_save).setVisible(isNew)
         pinItem = toolbar.menu.findItem(R.id.action_pin)
         showPinState()
     }
@@ -272,15 +284,7 @@ class EditorActivity : AppCompatActivity() {
     }
 
     private fun openImage(name: String) {
-        val uri = images.uri(name)
-        val intent = Intent(Intent.ACTION_VIEW)
-            .setDataAndType(uri, contentResolver.getType(uri))
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        try {
-            startActivity(intent)
-        } catch (e: ActivityNotFoundException) {
-            toast(getString(R.string.no_viewer_app))
-        }
+        startActivity(ImageViewerActivity.intent(this, name))
     }
 
     private fun confirmRemoveImage(view: View) {
@@ -298,6 +302,45 @@ class EditorActivity : AppCompatActivity() {
     }
 
     // ---- Lưu, ghim, chia sẻ, xóa ----
+
+    /** Rời màn hình bằng nút quay lại. Ghi chú mới có nội dung thì hỏi lưu hay không. */
+    private fun leave() {
+        when {
+            progress.isVisible -> toast(getString(R.string.wait_for_images))
+            isNew && !isEmptyNow() -> askToSave()
+            else -> finish()
+        }
+    }
+
+    private fun askToSave() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.save_note_question)
+            .setMessage(R.string.save_note_body)
+            .setNeutralButton(R.string.keep_writing, null)
+            .setNegativeButton(R.string.dont_save) { _, _ ->
+                deleteNote()
+                finish()
+            }
+            .setPositiveButton(R.string.save) { _, _ -> saveAndClose() }
+            .show()
+    }
+
+    /** Xác nhận lưu ghi chú mới rồi quay về danh sách. */
+    private fun saveAndClose() {
+        when {
+            progress.isVisible -> toast(getString(R.string.wait_for_images))
+            isEmptyNow() -> toast(getString(R.string.nothing_to_save))
+            else -> {
+                isNew = false
+                save()
+                toast(getString(R.string.note_saved))
+                finish()
+            }
+        }
+    }
+
+    private fun isEmptyNow(): Boolean =
+        NoteContent.isEmpty(titleView.text.toString(), currentBlocks())
 
     private fun save() {
         if (deleted) return
@@ -373,6 +416,7 @@ class EditorActivity : AppCompatActivity() {
     companion object {
         private const val EXTRA_ID = "note_id"
         private const val STATE_ID = "note_id"
+        private const val STATE_NEW = "is_new"
         private const val STATE_INSERT_INDEX = "insert_index"
         private const val STATE_INSERT_CURSOR = "insert_cursor"
         private const val STATE_PHOTO = "pending_photo"

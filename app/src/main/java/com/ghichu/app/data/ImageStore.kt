@@ -1,11 +1,19 @@
 package com.ghichu.app.data
 
+import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
 import android.webkit.MimeTypeMap
+import androidx.annotation.RequiresApi
 import androidx.core.content.FileProvider
 import java.io.File
 import java.io.IOException
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.UUID
 
 /**
@@ -43,6 +51,54 @@ class ImageStore(private val context: Context) {
             null
         }
     }
+
+    /** Tên dễ đọc cho ảnh khi tải ra ngoài, ví dụ "GhiChu_20261223_215100.jpg". */
+    fun downloadName(name: String): String {
+        val time = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).format(Date())
+        return "GhiChu_$time.${file(name).extension}"
+    }
+
+    /** Lưu một bản sao vào thư viện ảnh của máy. Từ Android 10 việc này không cần xin quyền. */
+    @RequiresApi(Build.VERSION_CODES.Q)
+    fun saveToGallery(name: String): Boolean {
+        val type = MimeTypeMap.getSingleton().getMimeTypeFromExtension(file(name).extension)
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, downloadName(name))
+            put(MediaStore.MediaColumns.MIME_TYPE, type ?: "image/jpeg")
+            put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/GhiChu")
+            put(MediaStore.MediaColumns.IS_PENDING, 1)
+        }
+        val resolver = context.contentResolver
+        val album = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        val target = try {
+            resolver.insert(album, values)
+        } catch (e: RuntimeException) {
+            // MediaStore báo lỗi kiểu này khi bộ nhớ có vấn đề hoặc không nhận loại ảnh.
+            null
+        } ?: return false
+
+        if (!copyTo(name, target)) {
+            resolver.delete(target, null, null)
+            return false
+        }
+        val done = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
+        resolver.update(target, done, null, null)
+        return true
+    }
+
+    /** Chép ảnh ra nơi người dùng đã chọn. */
+    fun copyTo(name: String, target: Uri): Boolean =
+        try {
+            val output = context.contentResolver.openOutputStream(target)
+            if (output == null) {
+                false
+            } else {
+                output.use { to -> file(name).inputStream().use { from -> from.copyTo(to) } }
+                true
+            }
+        } catch (e: IOException) {
+            false
+        }
 
     fun delete(name: String) {
         file(name).delete()

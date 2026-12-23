@@ -32,6 +32,19 @@
 
     <string name="images_failed">Không thêm được %1$d ảnh. Hãy thử chọn lại.</string>
     <string name="no_camera_app">Máy này không có ứng dụng máy ảnh.</string>
-    <string name="no_viewer_app">Máy này không có ứng dụng xem ảnh.</string>
+
+    <string name="save">Lưu</string>
+    <string name="dont_save">Không lưu</string>
+    <string name="keep_writing">Viết tiếp</string>
+    <string name="save_note_question">Lưu ghi chú này?</string>
+    <string name="save_note_body">Nếu không lưu, nội dung và ảnh vừa thêm sẽ bị bỏ.</string>
+    <string name="note_saved">Đã lưu ghi chú</string>
+    <string name="nothing_to_save">Ghi chú đang trống, chưa có gì để lưu.</string>
+    <string name="wait_for_images">Đang thêm ảnh, bạn đợi một chút nhé.</string>
+
+    <string name="download_image">Tải ảnh về máy</string>
+    <string name="image_saved_to_gallery">Đã lưu vào thư viện ảnh, album GhiChu.</string>
+    <string name="image_saved">Đã lưu ảnh.</string>
+    <string name="image_save_failed">Không lưu được ảnh. Hãy kiểm tra bộ nhớ còn trống rồi thử lại.</string>
     <string name="nothing_to_share">Ghi chú đang trống, chưa có gì để chia sẻ.</string>
 </resources>
