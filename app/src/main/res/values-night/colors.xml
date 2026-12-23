@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ink">#BDB0FF</color>
+    <color name="on_ink">#23175C</color>
+    <color name="ink_soft">#3A2E78</color>
+    <color name="on_ink_soft">#E4DFF7</color>
+    <color name="page">#14121B</color>
+    <color name="card">#201D2B</color>
+    <color name="field">#262333</color>
+    <color name="text_main">#ECE9F5</color>
+    <color name="text_muted">#A9A4BB</color>
+    <color name="line">#343045</color>
+    <color name="margin_red">#F07A88</color>
+</resources>

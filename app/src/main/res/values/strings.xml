@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ghi chú</string>
+
+    <string name="new_note">Ghi chú mới</string>
+    <string name="search_hint">Tìm trong ghi chú</string>
+    <string name="empty_title">Chưa có ghi chú nào</string>
+    <string name="empty_body">Bấm “Ghi chú mới” để viết ghi chú đầu tiên.</string>
+    <string name="no_result_title">Không tìm thấy</string>
+    <string name="no_result_body">Không có ghi chú nào khớp với “%1$s”.</string>
+    <string name="image_count">%1$d ảnh</string>
+    <string name="yesterday">Hôm qua</string>
+    <string name="pinned">Đã ghim</string>
+
+    <string name="title_hint">Tiêu đề</string>
+    <string name="body_hint">Viết gì đó…</string>
+    <string name="edited_at">Sửa lần cuối: %1$s</string>
+    <string name="back">Quay lại</string>
+    <string name="pin">Ghim lên đầu</string>
+    <string name="unpin">Bỏ ghim</string>
+    <string name="share">Chia sẻ</string>
+    <string name="delete">Xóa</string>
+    <string name="cancel">Hủy</string>
+    <string name="add_from_gallery">Thêm ảnh</string>
+    <string name="take_photo">Chụp ảnh</string>
+    <string name="note_image">Ảnh trong ghi chú</string>
+    <string name="remove_image">Bỏ ảnh này</string>
+    <string name="remove">Bỏ ảnh</string>
+    <string name="remove_image_question">Bỏ ảnh này khỏi ghi chú?</string>
+    <string name="delete_note_question">Xóa ghi chú này?</string>
+    <string name="delete_note_body">Nội dung và ảnh trong ghi chú sẽ bị xóa và không khôi phục được.</string>
+
+    <string name="images_failed">Không thêm được %1$d ảnh. Hãy thử chọn lại.</string>
+    <string name="no_camera_app">Máy này không có ứng dụng máy ảnh.</string>
+    <string name="no_viewer_app">Máy này không có ứng dụng xem ảnh.</string>
+    <string name="nothing_to_share">Ghi chú đang trống, chưa có gì để chia sẻ.</string>
+</resources>

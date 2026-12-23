@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- saveEnabled=false: nhiều ô dùng chung layout này, nếu để hệ thống tự khôi phục
+     thì nội dung các ô sẽ bị chép đè lên nhau. -->
+<EditText xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@null"
+    android:gravity="top|start"
+    android:importantForAutofill="no"
+    android:inputType="textCapSentences|textMultiLine"
+    android:lineSpacingMultiplier="1.25"
+    android:paddingVertical="6dp"
+    android:saveEnabled="false"
+    android:textColor="?attr/colorOnSurface"
+    android:textColorHint="?attr/colorOnSurfaceVariant"
+    android:textSize="17sp" />
